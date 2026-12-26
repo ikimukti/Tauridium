@@ -767,6 +767,10 @@ async fn login(
     remember_session: Option<bool>,
     allow_insecure_server: Option<bool>,
 ) -> Result<Value, String> {
+    // fork-aman-ikimukti: Ferdium sync disabled, local accountless mode only.
+    let _ = (&app, &state, &server, &email, &password, remember_session, allow_insecure_server);
+    return Err("Ferdium sync is disabled in this fork; use local accountless mode".into());
+    #[allow(unreachable_code)]
     let allow_insecure = allow_insecure_server.unwrap_or(false);
     let base = credentials::validate_server(&normalize_server(&server), allow_insecure)?;
     let password_hash = ferdium_password_hash(&password);
@@ -857,11 +861,10 @@ async fn restore_session(app: AppHandle, state: State<'_, AppState>) -> Result<V
             recent_downloads::begin_session(&app, None);
             return Ok(session_warning(local_user(), warning));
         }
-        credentials::SavedSession::Server {
-            server,
-            token,
-            warning,
-        } => (server, token, warning),
+        credentials::SavedSession::Server { .. } => {
+            // fork-aman-ikimukti: never restore a Ferdium server session.
+            return Err("No saved session".into());
+        }
     };
 
     // Validate the token, but delete the session ONLY if the server rejects it
@@ -1412,7 +1415,9 @@ fn get_recipe_storage_info(app: AppHandle) -> Result<recipes::RecipeStorageInfo,
 
 #[tauri::command]
 fn save_custom_recipe(app: AppHandle, draft: RecipeDraft) -> Result<Value, String> {
-    recipes::save_custom_recipe(&app, draft)
+    // fork-aman-ikimukti: built-in recipes only, no custom script injection.
+    let _ = (&app, &draft);
+    Err("Custom recipes are disabled in this fork; built-in recipes only".into())
 }
 
 #[tauri::command]
@@ -1426,7 +1431,8 @@ fn import_custom_recipe(
             "Review and explicitly trust the recipe's executable code before importing".into(),
         );
     }
-    recipes::import_custom_recipe(&app, Path::new(&path))
+    let _ = (&app, &path);
+    Err("Custom recipe import is disabled in this fork; built-in recipes only".into())
 }
 
 // --- Workspaces -----------------------------------------------------------
@@ -2162,6 +2168,10 @@ async fn check_native_update(app: AppHandle) -> Result<Option<NativeUpdateInfo>,
 #[cfg(all(feature = "native-distribution", not(feature = "flatpak")))]
 #[tauri::command]
 async fn install_native_update(app: AppHandle, expected_version: String) -> Result<(), String> {
+    // fork-aman-ikimukti: notify-only updates, never self-install.
+    let _ = (&app, &expected_version);
+    return Err("Self-install is disabled in this fork; update manually from the fork releases".into());
+    #[allow(unreachable_code)]
     if distribution::is_preview() {
         return Err("Update Tauridium Preview through Scoop or GitHub Releases".into());
     }
