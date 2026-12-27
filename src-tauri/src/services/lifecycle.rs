@@ -83,7 +83,12 @@ pub(super) fn hide_inactive_on_windows(state: &AppState) -> bool {
 }
 
 pub(super) fn park_service(webview: &tauri::Webview, hidden: bool, size: Option<LogicalSize<f64>>) {
-    if hidden {
+    // GTK/Wayland does not honour the -30000 offscreen park position used
+    // below: the shown child webview stays inside the window as an
+    // unpainted black rectangle over the shell (seen beside the Settings
+    // panel). Hide parked services on Linux instead; activation restores
+    // position, size, and visibility.
+    if hidden || cfg!(target_os = "linux") {
         let _ = webview.hide();
         return;
     }
