@@ -845,12 +845,12 @@ async fn start_local_session(app: AppHandle, state: State<'_, AppState>) -> Resu
     Ok(session_warning(local_user(), warning))
 }
 
-// Restore a saved session at startup. Local mode does not contact any server;
-// server mode always validates its token through /v1/me.
+// Restore a saved session at startup. fork-aman-ikimukti: local mode only;
+// a saved Ferdium server session is never restored or contacted.
 #[tauri::command]
 async fn restore_session(app: AppHandle, state: State<'_, AppState>) -> Result<Value, String> {
     let path = session_path(&app)?;
-    let (server, token, warning) = match credentials::load(&path, &credentials::NativeVault)? {
+    match credentials::load(&path, &credentials::NativeVault)? {
         credentials::SavedSession::Local { warning } => {
             let profile = load_local_profile(&app)?;
             state.known_services.lock().unwrap().clear();
@@ -859,58 +859,11 @@ async fn restore_session(app: AppHandle, state: State<'_, AppState>) -> Result<V
             *state.local_mode.lock().unwrap() = true;
             *state.local_profile.lock().unwrap() = profile;
             recent_downloads::begin_session(&app, None);
-            return Ok(session_warning(local_user(), warning));
+            Ok(session_warning(local_user(), warning))
         }
         credentials::SavedSession::Server { .. } => {
             // fork-aman-ikimukti: never restore a Ferdium server session.
-            return Err("No saved session".into());
-        }
-    };
-
-    // Validate the token, but delete the session ONLY if the server rejects it
-    // only genuine authentication failures (401/403) invalidate it. A transient network/server error (5xx, reload blip)
-    // MUST NOT sign the user out, otherwise a simple reload could erase a valid session.
-    let res = HTTP
-        .clone()
-        .get(format!("{server}/v1/me"))
-        .bearer_auth(&token)
-        .header(reqwest::header::USER_AGENT, API_UA)
-        .send()
-        .await;
-    match res {
-        Ok(r) if r.status().is_success() => {
-            let me: Value = http_security::json(r)
-                .await
-                .map_err(|e| format!("Unable to parse /v1/me response: {e}"))?;
-            let local_profile = load_local_profile(&app)?;
-            if !me.is_object() {
-                return Err("Account response is invalid".into());
-            }
-            state.known_services.lock().unwrap().clear();
-            *state.server.lock().unwrap() = Some(server.clone());
-            *state.token.lock().unwrap() = Some(token);
-            *state.local_mode.lock().unwrap() = false;
-            *state.local_profile.lock().unwrap() = local_profile;
-            recent_downloads::begin_session(&app, Some((&server, &me)));
-            Ok(session_warning(me, warning))
-        }
-        Ok(r) if r.status().as_u16() == 401 || r.status().as_u16() == 403 => {
-            // Genuinely invalid or expired token: clear the session.
-            credentials::clear(&path, &credentials::NativeVault).map_err(|error| {
-                format!("expired: session rejected; credential cleanup needs attention: {error}")
-            })?;
-            Err("expired: session rejected by server".into())
-        }
-        Ok(r) => {
-            // Transient server error: KEEP the session (retry in the UI).
-            Err(format!(
-                "transient: server unreachable (HTTP {})",
-                r.status()
-            ))
-        }
-        Err(e) => {
-            // Network error: KEEP the session.
-            Err(format!("transient: network unavailable ({e})"))
+            Err("No saved session".into())
         }
     }
 }
