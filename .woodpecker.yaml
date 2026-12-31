@@ -1,0 +1,22 @@
+# CI fork ikimukti/Tauridium di Woodpecker (ci.dijoki.in).
+# GitHub Actions mati di fork; workflow upstream .github/workflows/ tidak diubah
+# agar sinkronisasi Akkitto/Tauridium tetap gampang.
+# Subset tahap 1: frontend (svelte-check, Vitest, build) + rustfmt.
+# Paritas penuh (cargo check/clippy/test Tauri butuh GTK/WebKitGTK + kompilasi
+# vendor tauri/wry/glib) dilacak di issue audit CI.
+when:
+  - event: [push, pull_request]
+    branch: master
+
+steps:
+  - name: frontend
+    image: node:22-bookworm
+    commands:
+      - npm ci
+      - npm run check
+      - npm test
+      - npm run build
+  - name: rust-fmt
+    image: rust:1-bookworm
+    commands:
+      - cargo fmt --manifest-path src-tauri/Cargo.toml --check
