@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "applicationLockSha256": "a6c9d0acbb9c219f4a8e7d21eb1183a888b9ea4285e73390f4de8df3bd8048ca",
+  "applicationLockSha256": "924fa11775b0c64677087e17975f602a4198a0fbdd38554c67b2c800593096b9",
   "builderLockSha256": "3c8a8cc5ccc2066a7a833f1f956ef20f6d783423134f85b9838f8385fda51865",
   "assessments": [
     {
@@ -27,11 +27,11 @@
       "lock": "src-tauri/Cargo.lock",
       "id": "RUSTSEC-2026-0370",
       "package": "zvariant",
-      "version": "5.15.1",
+      "version": "5.15.3",
       "kind": "unmaintained",
       "expires": "2027-01-03",
       "status": "reviewed-maintenance-warning",
-      "reason": "Re-reviewed 3 December 2026 against official RustSec database 9afcb8773b181437b23d6cb3bed67e416adb0e66 and the exact application lock. The zbus 5.19.0 family retains this wire-format crate through the OS vault and notification parents. The separate portal integration uses zbus 6.6.0. This is an informational maintenance finding. See docs/SECURITY-REVIEW-2026-12-03.md."
+      "reason": "Re-reviewed 3 December 2026 against official RustSec database 9afcb8773b181437b23d6cb3bed67e416adb0e66 and the exact application lock. The zbus 5.19.3 family retains this wire-format crate through the OS vault and notification parents. The separate portal integration uses zbus 6.12.0. This is an informational maintenance finding. See docs/SECURITY-REVIEW-2026-12-03.md."
     },
     {
       "lock": "src-tauri/Cargo.lock",
@@ -41,7 +41,7 @@
       "kind": "unmaintained",
       "expires": "2027-01-03",
       "status": "reviewed-maintenance-warning",
-      "reason": "Re-reviewed 3 December 2026 against official RustSec database 9afcb8773b181437b23d6cb3bed67e416adb0e66 and the exact application lock. The retained zbus 5 wire-format crate requires this derive crate. The separate portal integration uses zbus 6.6.0. This is an informational maintenance finding. See docs/SECURITY-REVIEW-2026-12-03.md."
+      "reason": "Re-reviewed 3 December 2026 against official RustSec database 9afcb8773b181437b23d6cb3bed67e416adb0e66 and the exact application lock. The retained zbus 5 wire-format crate requires this derive crate. The separate portal integration uses zbus 6.12.0. This is an informational maintenance finding. See docs/SECURITY-REVIEW-2026-12-03.md."
     },
     {
       "lock": "src-tauri/Cargo.lock",
@@ -51,7 +51,7 @@
       "kind": "unmaintained",
       "expires": "2027-01-03",
       "status": "reviewed-maintenance-warning",
-      "reason": "Re-reviewed 3 December 2026 against official RustSec database 9afcb8773b181437b23d6cb3bed67e416adb0e66 and the exact application lock. The zbus 5.19.0 family retains this names crate through the OS vault and notification parents. The separate portal integration uses zbus 6.6.0. This is an informational maintenance finding. See docs/SECURITY-REVIEW-2026-12-03.md."
+      "reason": "Re-reviewed 3 December 2026 against official RustSec database 9afcb8773b181437b23d6cb3bed67e416adb0e66 and the exact application lock. The zbus 5.19.3 family retains this names crate through the OS vault and notification parents. The separate portal integration uses zbus 6.12.0. This is an informational maintenance finding. See docs/SECURITY-REVIEW-2026-12-03.md."
     },
     {
       "lock": "src-tauri/Cargo.lock",

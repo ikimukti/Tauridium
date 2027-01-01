@@ -70,7 +70,7 @@ class AdvisoryPolicyTests(unittest.TestCase):
     self.assertEqual(accepted[0]["status"], "reviewed-maintenance-warning")
     self.assertEqual(accepted[0]["expires"], "2027-01-03")
     for advisory, package, version in (
-      ("RUSTSEC-2026-0370", "zvariant", "5.15.1"),
+      ("RUSTSEC-2026-0370", "zvariant", "5.15.3"),
       ("RUSTSEC-2026-0372", "zvariant_derive", "5.15.1"),
     ):
       with self.subTest(package=package):
