@@ -10,13 +10,25 @@ when:
 
 steps:
   - name: frontend
-    image: node:22-bookworm
+    image: node:22-bookworm-slim
     commands:
-      - npm ci
+      - npm ci --ignore-scripts
       - npm run check
       - npm test
       - npm run build
   - name: rust-fmt
-    image: rust:1-bookworm
+    image: rust:1.97.1-bookworm
     commands:
       - cargo fmt --manifest-path src-tauri/Cargo.toml --check
+
+  # Subset security.yml upstream yang terbukti hijau lokal di fork tanpa
+  # GitHub Actions: kebijakan lifecycle npm + kontrol deepmerge.
+  # audit_npm.py gagal lokal 2027-01-02 (temuan/scanner), paritas penuh
+  # (advisory npm/cargo, artifact scanners, jadwal) tetap di issue #6.
+  - name: security-npm
+    image: node:22-bookworm-slim
+    commands:
+      - apt-get update -qq && apt-get install -y -qq python3 > /dev/null
+      - python3 tools/npm_policy.py
+      - npm ci --ignore-scripts
+      - node tools/check_deepmerge.mjs
