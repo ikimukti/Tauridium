@@ -2335,6 +2335,15 @@ fn toggle_main(app: &AppHandle) {
 
 // Open/close devtools on the active service webview for debugging, then reapply the layout.
 fn toggle_devtools(app: &AppHandle) {
+    // Release builds: DevTools hanya bila pemilik sesi mengopt-in eksplisit
+    // lewat TAURIDIUM_ENABLE_DEVTOOLS=1, agar sesi layanan yang login tidak
+    // bisa diintip dari menu biasa di desktop tak terkunci (audit #14).
+    // Build debug tetap bebas untuk pengembangan.
+    if !cfg!(debug_assertions)
+        && std::env::var("TAURIDIUM_ENABLE_DEVTOOLS").as_deref() != Ok("1")
+    {
+        return;
+    }
     // Available in release builds through Tauri's `devtools` feature (see Cargo.toml).
     let active = app.state::<AppState>().active.lock().unwrap().clone();
     if let Some(sid) = active {

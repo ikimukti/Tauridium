@@ -5,10 +5,13 @@
 Do not post credentials, tokens, private profiles/backups, raw diagnostic logs,
 full-Git recovery archives, or working exploit details in public issues or PRs.
 If GitHub offers **Report a vulnerability** on the repository's
-[Security page](https://github.com/Akkitto/Tauridium/security), use that private
+[Security page](https://github.com/ikimukti/Tauridium/security), use that private
 advisory channel and verify it is private before attaching sensitive material.
-This file does not claim private reporting is enabled: the owner must activate
-and verify it as part of secure release setup.
+Private vulnerability reporting, vulnerability alerts, and automated
+security fixes were enabled on this fork and verified via the GitHub API
+on 2027-01-02 (audit #7). Code scanning is not enabled; the Woodpecker
+pipeline (frontend checks + rustfmt) and Dependabot alerts are the current
+substitute, and enabling GitHub code scanning remains an owner decision.
 
 If the private reporting entry is unavailable, do not publish the report or attach
 sensitive material. This repository may have public issues/discussions disabled;
