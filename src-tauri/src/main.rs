@@ -2339,9 +2339,7 @@ fn toggle_devtools(app: &AppHandle) {
     // lewat TAURIDIUM_ENABLE_DEVTOOLS=1, agar sesi layanan yang login tidak
     // bisa diintip dari menu biasa di desktop tak terkunci (audit #14).
     // Build debug tetap bebas untuk pengembangan.
-    if !cfg!(debug_assertions)
-        && std::env::var("TAURIDIUM_ENABLE_DEVTOOLS").as_deref() != Ok("1")
-    {
+    if !cfg!(debug_assertions) && std::env::var("TAURIDIUM_ENABLE_DEVTOOLS").as_deref() != Ok("1") {
         return;
     }
     // Available in release builds through Tauri's `devtools` feature (see Cargo.toml).
