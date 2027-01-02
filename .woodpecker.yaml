@@ -19,7 +19,9 @@ steps:
   - name: rust-fmt
     image: rust:1.97.1-bookworm
     commands:
-      - cargo fmt --manifest-path src-tauri/Cargo.toml --check
+      - rustc --version
+      - cargo fmt --version
+      - cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
 
   # Subset security.yml upstream yang terbukti hijau lokal di fork tanpa
   # GitHub Actions: kebijakan lifecycle npm + kontrol deepmerge.
