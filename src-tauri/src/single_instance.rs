@@ -1355,3 +1355,83 @@ mod tests {
         assert_eq!(decoded, request);
     }
 }
+
+/// Linux single-instance guard (fork issue #2): previously only Windows
+/// had a preflight, so two Tauridium processes could run side by side on
+/// Linux and fight over the same config. An advisory flock on a per-user
+/// lock file is held for the process lifetime; a second launch is refused
+/// with a clear message. Set TAURIDIUM_ALLOW_MULTI_INSTANCE=1 to bypass
+/// (development only).
+#[cfg(target_os = "linux")]
+pub(crate) struct LinuxInstanceGuard {
+    _file: std::fs::File,
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) enum LinuxInstancePreflight {
+    Primary(LinuxInstanceGuard),
+    AlreadyRunning,
+    Bypassed,
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn linux_instance_preflight() -> Result<LinuxInstancePreflight, String> {
+    if std::env::var_os("TAURIDIUM_ALLOW_MULTI_INSTANCE").is_some_and(|v| v == "1") {
+        return Ok(LinuxInstancePreflight::Bypassed);
+    }
+    let dir = std::env::var_os("XDG_RUNTIME_DIR")
+        .map(std::path::PathBuf::from)
+        .filter(|p| p.is_dir())
+        .unwrap_or_else(|| {
+            std::path::PathBuf::from(format!("/tmp/tauridium-{}", unsafe { libc::getuid() }))
+        });
+    let _ = std::fs::create_dir_all(&dir);
+    linux_instance_preflight_at(&dir.join("tauridium.lock"))
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn linux_instance_preflight_at(
+    lock_path: &std::path::Path,
+) -> Result<LinuxInstancePreflight, String> {
+    use std::os::unix::io::AsRawFd;
+    let file = std::fs::OpenOptions::new()
+        .create(true)
+        .write(true)
+        .truncate(false)
+        .open(lock_path)
+        .map_err(|e| format!("cannot open instance lock {}: {e}", lock_path.display()))?;
+    let rc = unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) };
+    if rc != 0 {
+        let err = std::io::Error::last_os_error();
+        if err.kind() == std::io::ErrorKind::WouldBlock {
+            return Ok(LinuxInstancePreflight::AlreadyRunning);
+        }
+        return Err(format!("cannot lock instance file: {err}"));
+    }
+    Ok(LinuxInstancePreflight::Primary(LinuxInstanceGuard {
+        _file: file,
+    }))
+}
+
+#[cfg(all(test, target_os = "linux"))]
+mod linux_tests {
+    use super::*;
+
+    #[test]
+    fn second_linux_instance_is_refused_while_first_holds_lock() {
+        let dir = std::env::temp_dir().join(format!(
+            "tauridium-single-instance-test-{}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let lock = dir.join("tauridium.lock");
+        let first = linux_instance_preflight_at(&lock).unwrap();
+        assert!(matches!(first, LinuxInstancePreflight::Primary(_)));
+        let second = linux_instance_preflight_at(&lock).unwrap();
+        assert!(matches!(second, LinuxInstancePreflight::AlreadyRunning));
+        drop(first);
+        let third = linux_instance_preflight_at(&lock).unwrap();
+        assert!(matches!(third, LinuxInstancePreflight::Primary(_)));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

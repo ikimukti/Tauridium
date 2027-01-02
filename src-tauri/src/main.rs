@@ -75,6 +75,8 @@ use services::{
     hide_service_webviews, service_rect, service_toast_overlay_script, start_badge_poller,
 };
 use sha2::{Digest, Sha256};
+#[cfg(target_os = "linux")]
+use single_instance::{linux_instance_preflight, LinuxInstancePreflight};
 #[cfg(windows)]
 use single_instance::{
     show_existing_main_window, windows_instance_preflight, WindowsInstancePreflight,
@@ -2582,6 +2584,30 @@ fn main() {
     }
     #[cfg(windows)]
     let windows_activation_target = windows_instance_coordinator.activation_target();
+
+    // Linux single-instance (fork issue #2): refuse a second process
+    // instead of two windows fighting over the same config.
+    #[cfg(target_os = "linux")]
+    let _linux_instance_guard = match linux_instance_preflight() {
+        Ok(LinuxInstancePreflight::Primary(guard)) => Some(guard),
+        Ok(LinuxInstancePreflight::Bypassed) => None,
+        Ok(LinuxInstancePreflight::AlreadyRunning) => {
+            eprintln!(
+                "Tauridium is already running; refusing to start a second instance. \
+                 Set TAURIDIUM_ALLOW_MULTI_INSTANCE=1 to bypass (development only)."
+            );
+            startup_diagnostics::log(
+                "secondary",
+                "process.exit_secondary",
+                "another Tauridium instance holds the Linux instance lock; exiting",
+            );
+            return;
+        }
+        Err(error) => {
+            startup_diagnostics::report_fatal("launch", "instance.preflight_error", &error);
+            std::process::exit(2);
+        }
+    };
 
     startup_diagnostics::log(
         "primary",

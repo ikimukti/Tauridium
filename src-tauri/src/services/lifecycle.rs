@@ -331,8 +331,13 @@ pub(crate) fn hide_service_webviews(app: &AppHandle, state: &AppState) {
     };
     for sid in created {
         if let Some(wv) = app.get_webview(&format!("svc-{sid}")) {
-            // Hide the selected child so the shell regains input for full-screen panels.
-            let hidden = hide_inactive || active.as_deref() == Some(sid.as_str());
+            // Hide every child so the shell regains input for full-screen panels.
+            // Parking inactive webviews off-screen but shown (the previous
+            // non-Windows behaviour) leaves a black compositing rectangle on
+            // Linux/WebKitGTK under Settings (fork issue #1); hide() instead.
+            // Reactivation shows the webview again in activate_service_webview.
+            let hidden = true;
+            let _ = (hide_inactive, &active);
             #[cfg(windows)]
             let hidden = hidden || super::suspension::windows::hide_inactive(state, &sid);
             park_service(&wv, hidden, None);

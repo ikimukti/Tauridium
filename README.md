@@ -1,3 +1,26 @@
+> **Fork ikimukti** — repositori ini adalah fork dari
+> [Akkitto/Tauridium](https://github.com/Akkitto/Tauridium) (upstream).
+> Branch `master` di fork ini adalah branch canonical fork dengan CI
+> Woodpecker dan pengerasan keamanan fork; pengerasan khusus
+> **fork-aman** (auto-update notify-only, mode lokal accountless saja,
+> recipe bawaan saja) ada di branch `fork-aman-ikimukti` dan rilis
+> [fork-aman-v1.1.0](https://github.com/ikimukti/Tauridium/releases/tag/fork-aman-v1.1.0)
+> — unduh build fork dari sana, bukan dari tautan upstream di bawah
+> (tautan unduhan/badge di bawah adalah **upstream** kecuali dinyatakan
+> lain). Syarat fork-aman: gnome-keyring/Secret Service tersedia, mode
+> lokal, uji satu layanan dulu. Sinkronisasi Ferdium dan custom recipes
+> yang disebut di bawah **dinonaktifkan** di build fork-aman.
+>
+> **Kematangan platform fork:** Windows prioritas upstream; Linux kedua
+> dan kurang teruji menyeluruh. Di Linux/NVIDIA/Wayland diketahui:
+> kotak hitam Settings > Workspaces (issue #1, perbaikan hide webview
+> menunggu verifikasi visual) dan single-instance yang kini menolak
+> instance kedua (issue #2). Workaround NVIDIA yang dipakai wrapper:
+> `WEBKIT_DISABLE_DMABUF_RENDERER=1` bila jendela tidak muncul.
+> Klaim absolut di bawah adalah teks upstream, bukan janji fork untuk
+> semua platform. Screenshot `data/screenshots/tauridium-0.8.0-main.png`
+> adalah arsip historis versi 0.8.0, bukan tampilan 1.1.0.
+
 <p align="center">
   <img src="src-tauri/icons/icon.png" width="128" alt="Tauridium icon" />
 </p>

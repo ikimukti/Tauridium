@@ -24,3 +24,16 @@ publish or change historical releases; the next authorized release must use the
 version-bound signer and immutable artifact verification.
 
 See `glib/TAURIDIUM-PATCH.md` for the minimal GTK3-compatible security backport.
+
+## Vendor lain (inventaris fork, issue #10)
+
+| Direktori | Jalur | Catatan |
+| --- | --- | --- |
+| `deepmerge` | npm `file:vendor/deepmerge` + override | dicek `tools/check_deepmerge.mjs` di build/CI |
+| `picomatch` | npm `file:vendor/picomatch` + override | dicek `tools/check_picomatch.mjs` di build |
+| `glib` | patch Cargo | lihat `glib/TAURIDIUM-PATCH.md` |
+| `tauri-plugin-window-state` | patch Cargo `=2.5.0` path vendor | lockfile sendiri terinventaris cek CI |
+
+Cek konsistensi: `python3 tools/check_vendor_provenance.py` (CI Woodpecker).
+Branch dependabot basi di fork: penghapusannya keputusan pemilik, daftar
+dan verifikasi tersalip dicatat di issue #10.

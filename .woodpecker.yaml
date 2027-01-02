@@ -32,5 +32,6 @@ steps:
     commands:
       - apt-get update -qq && apt-get install -y -qq python3 > /dev/null
       - python3 tools/npm_policy.py
+      - python3 tools/check_vendor_provenance.py
       - npm ci --ignore-scripts
       - node tools/check_deepmerge.mjs

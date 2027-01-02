@@ -4,6 +4,7 @@
   import type { AppSettings, DownloadPreferenceOverride, PortablePayload, Service, Workspace } from "../lib/api";
   import { downloadDirectoryLabel } from "../lib/settingsMaps";
   import { serviceLabel } from "../lib/ui";
+  import { workspacesEmptyMessage, workspacesViewState } from "../lib/settingsWorkspaces";
 
   interface Props {
     workspaceEditor: WorkspaceEditorController;
@@ -347,8 +348,8 @@
                       </div>
                     {:else}
                       <div class="managed-empty">
-                        <strong>{workspaces.length ? "No workspaces match this search" : "No workspaces configured"}</strong>
-                        <span>{workspaces.length ? "Change the search to see more workspaces." : "Create a workspace above, then add services to it."}</span>
+                        <strong>{workspacesEmptyMessage(workspacesViewState(workspaces.length, 0))?.title}</strong>
+                        <span>{workspacesEmptyMessage(workspacesViewState(workspaces.length, 0))?.hint}</span>
                       </div>
                     {/each}
                   </div>
